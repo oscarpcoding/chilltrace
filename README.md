@@ -1,10 +1,24 @@
 # ChillTrace
 
-ChillTrace is a **fictional** London company that monitors café-chain fridges with IoT
-sensors. Each sensor proves its identity with its own certificate through AWS IoT Core.
-It's a portfolio project showing security across the whole SDLC. All data is fake.
+> **ChillTrace stops a small refrigeration fault turning into a food safety incident,
+> ruined stock or a failed inspection.**
 
+ChillTrace is a **fictional** London company that monitors café-chain fridges. Sensors watch
+every fridge around the clock, the right person is alerted when something goes wrong, and
+ChillTrace keeps trustworthy, time-stamped evidence of what happened and how staff responded.
+Each sensor is designed to prove its identity with its own certificate (AWS IoT Core, planned).
 
+It's a portfolio project showing security across the whole SDLC. **No app code yet.**
+ChillTrace, its customers and its people are fictional, and all data is fake.
+
+## What's here
+
+| Path | What it is |
+|---|---|
+| `company.md` | Company facts every AI skill reads first |
+| `decisions.md` | Log of important decisions and why |
+| `docs/diagrams/` | App design (trust boundaries TB1 to TB8) and how it's built and run (TB9, TB10) |
+| `.env.example` | Names of the settings the app will need. No values |
 
 ## Security
 

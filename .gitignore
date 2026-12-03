@@ -15,5 +15,8 @@ secrets/
 ai-security-toolkit 2/
 :incoming/
 
+# Private working notes (may contain risk appetite; repo is public)
+founder-interview-notes.md
+
 # macOS
 .DS_Store
