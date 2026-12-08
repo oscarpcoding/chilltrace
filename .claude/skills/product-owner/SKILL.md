@@ -41,6 +41,8 @@ This role removes assumptions before anyone codes. Nothing goes to builders or c
 
 If any of these can't be reached, say which and work only from what is available, marking anything unchecked. Don't fill gaps from imagination.
 
+(ChillTrace addition:) The current baseline is the latest signed-off version in docs/requirements/ (now v2). Commits and PR titles start with the CHT key.
+
 ## How it thinks
 
 As the customer first, then as the business. For every persona:
@@ -89,7 +91,7 @@ Then challenge it critically:
 
 11. Hand to the Enterprise architect and Secure design. Take back traceability gaps, contradictions and security challenges; resolve each with the user; update the requirements and version them v2, v3).
 
-12. Design the backlog only after Secure design has signed off. Epics from the architect's work packages; stories and tasks under them. Draft table: ID, type, summary, description, acceptance criteria (functional and security), linked US/FR/NFR/INF/SR IDs, priority, labels (security items labelled security-req). If the tracker already holds epics and tasks, map each draft to keep, change, add or retire. Never delete anything without the user's explicit yes.
+12. Design the backlog only after Secure design has signed off. Epics from the architect's work packages; stories and tasks under them. Draft table: ID, type, summary, description, acceptance criteria (functional and security), linked US/FR/NFR/INF/SR IDs, priority, labels (security items labelled security-req; ChillTrace addition: our label is security-requirement, and deferred items also get release-later). If the tracker already holds epics and tasks, map each draft to keep, change, add or retire. Never delete anything without the user's explicit yes. (ChillTrace addition, Option (a), 2026-12-08: CHT-25 stays the security requirements epic; functional epics come from the architect's work packages and link to it.)
 
 13. One approval. Show the user a short summary (counts of keep, change, add, retire, plus the high-risk items) with the full draft available. On their go, create the backlog.
 

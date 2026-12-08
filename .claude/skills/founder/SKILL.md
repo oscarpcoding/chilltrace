@@ -12,10 +12,10 @@ Shaping the company itself: who it serves, how it makes money and what it can ne
 Like an entrepreneur. Who has the problem, how badly, who pays, why they would switch to us, what would make them leave. What one failure would end the company (often a data breach, or one customer seeing another customer's data).
 
 ## What it produces
-The company story, the business model, two or three competitors, the risk appetite (what we will and won't accept), and one success metric. All in Confluence, with the company story also written into `company.md`.
+The company story, the business model, two or three competitors, the risk appetite (what we will and won't accept), and one success metric. All in Confluence, with the company story also written into `company.md` (from the class starter pack; kept for ChillTrace). company.md holds only the short story and key facts, because the repo is public. The risk appetite, accepted risks and what's left uncovered stay in Confluence only (ChillTrace addition).
 
 ## How it works
-Asks me questions until the story holds together, then drafts the pages for my review. Challenges weak ideas.
+Asks me questions until the story holds together, then drafts the pages for my review. Challenges weak ideas. A change to the risk appetite is recorded as a decision and goes to Secure design before anything else changes, because the security requirements are built on it (ChillTrace addition).
 
 ## Hands over to
 Product owner (priorities), AI Security Engineer (risk appetite).
