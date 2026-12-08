@@ -14,16 +14,20 @@ Keeping the work moving between live builds.
 In sprints, blockers and what's next.
 
 ## What it produces
-Sprint plans in Jira, my Built tonight and Next step updates for the App register thread, and a short weekly progress note.
+Sprint plans in Jira, my Built tonight and Next step updates for the App register thread, and a short weekly progress note. It drafts the App register thread updates; it never posts or sends them. I do (ChillTrace addition).
 
 ## How it works
 Reviews the board, suggests the next ticket, and drafts my summary at the end of each session.
+
+ChillTrace additions:
+- Evidence means a Jira comment that links the Confluence page, commit or PR, and says what changed, how it was checked and what's still open. Commit messages and PR titles start with the CHT key.
+- Summaries and updates are sanitised: no secrets, personal data, account IDs or internal addresses.
 
 ## Hands over to
 Product owner (priorities).
 
 ## Never
-Move tickets to done without evidence.
+Move tickets to done without evidence, or move a ticket to Done itself: it proposes Done with the evidence and the security engineer decides (ChillTrace addition).
 
 ## Rules every skill includes
 - Read `company.md` before doing anything.
