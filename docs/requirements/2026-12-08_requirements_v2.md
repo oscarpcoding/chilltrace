@@ -6,6 +6,14 @@
 |---|---|---|---|
 | v2 (2026-12-08) | Product owner (skill), directed by the security engineer | Release one | **Signed off by Secure design (security engineer), 2026-12-08.** Two items stay Open and can't go to builders until answered: NFR-12 (AS-05, DPO) and the AI region in NFR-09 (AS-07, architect) |
 
+**What sign-off covers**
+
+- **Covers:** this document as the agreed requirements baseline for release one: decisions, personas, user stories, functional and non-functional requirements, infrastructure needs, out of scope and the audit event list.
+- **Doesn't cover:** the architecture or design, threat models, the data model, any code, or the Jira backlog (CHT-26 to CHT-49 aren't changed until mapped and approved separately). It isn't an approval by the teacher or anyone else.
+- **Excluded until answered:** NFR-12 (retention, AS-05), the AI region in NFR-09 (AS-07), and shared guidance (AS-06). These can't go to builders until they're agreed.
+- **Known limits at sign-off:** the security requirements were checked against local notes, not re-read from Jira, and each story's full acceptance criteria in Jira weren't checked line by line.
+- **After sign-off:** any change to an agreed requirement goes through change control. It states what changes, why and the impact, gets a decision number, and produces v3.
+
 Sources read: company.md, decisions.md, Confluence Company story v4, Team roles, Data inventory v1, App design, epic CHT-25 and stories CHT-26 to CHT-49 (titles), and security requirements SR-01 to SR-66 (wording from the local interview notes, section 20, not re-read from Jira). Not yet checked line by line: each story's full acceptance criteria in Jira.
 
 **Change history**
