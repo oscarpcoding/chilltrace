@@ -20,3 +20,7 @@ founder-interview-notes.md
 
 # macOS
 .DS_Store
+
+# Arko tool files installed locally (unpinned @latest install instructions; not project guidance)
+.claude/commands/arko.md
+.claude/skills/arko/
