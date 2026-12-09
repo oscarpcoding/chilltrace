@@ -2,7 +2,7 @@
 
 > Fictional company for training purposes. All data is simulated.
 
-This is a reading aid for the requirements documents in this folder. It doesn't change any requirement. The current signed-off baseline is [2026-12-09_requirements_v3.md](2026-12-09_requirements_v3.md).
+This is a reading aid for the requirements documents in this folder. It doesn't change any requirement. The current signed-off baseline is [2026-12-09_requirements_v4.md](2026-12-09_requirements_v4.md).
 
 ## ID prefixes
 
@@ -30,6 +30,7 @@ This is a reading aid for the requirements documents in this folder. It doesn't 
 | Draft | Proposed; needs the security engineer's OK |
 | Open (AS-xx) | Waits on an open assumption; can't go to builders yet |
 | (v3) | New or changed in version 3 |
+| (v4) | New or changed in version 4 |
 
 ## Priority (MoSCoW)
 
