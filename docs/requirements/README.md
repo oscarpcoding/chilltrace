@@ -2,7 +2,7 @@
 
 > Fictional company for training purposes. All data is simulated.
 
-This is a reading aid for the requirements documents in this folder. It doesn't change any requirement. The current signed-off baseline is [2026-12-09_requirements_v4.md](2026-12-09_requirements_v4.md).
+This is a reading aid for the requirements documents in this folder. It doesn't change any requirement. The current signed-off baseline is [2026-12-14_requirements_v5.md](2026-12-14_requirements_v5.md).
 
 ## ID prefixes
 
@@ -16,6 +16,8 @@ This is a reading aid for the requirements documents in this folder. It doesn't 
 | NFR-xx | Non-functional requirement | How well must it do it? Always has a number (target) and a test | NFR-22: 60 requests a minute per user |
 | INF-xx | Infrastructure need | What does the build need to make it work? (The need, not the product) | INF-18: simulated supplier connection |
 | SR-xx | Security requirement | What must be true so it can't be abused? Each has a requirement, a "must not" and a test. Wording lives in the Jira stories under CHT-25 | SR-70: the chatbot can only create a draft order |
+| Mn | Misuse case | How could someone abuse the system? Written "As an attacker I want to…", with its OWASP source and a test QA can run | M1: acknowledge an alert and do nothing |
+| Fn | Feature | Which part of the product is it? One Jira epic each | F1: alerts and response |
 | TBn | Trust boundary | Where data crosses between things we trust differently | TB11: back-end to parts supplier |
 | TBn-x | Threat model finding | A gap found at that boundary, and its fix | TB6-4: tools can only propose |
 | R-xx | Review finding | An issue the Enterprise architect or Secure design found in a draft | R-02: chatbot documents |
@@ -31,6 +33,7 @@ This is a reading aid for the requirements documents in this folder. It doesn't 
 | Open (AS-xx) | Waits on an open assumption; can't go to builders yet |
 | (v3) | New or changed in version 3 |
 | (v4) | New or changed in version 4 |
+| (v5) | New or changed in version 5 |
 
 ## Priority (MoSCoW)
 
