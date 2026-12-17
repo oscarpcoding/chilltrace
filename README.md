@@ -17,7 +17,7 @@ ChillTrace, its customers and its people are fictional, and all data is fake.
 |---|---|
 | `company.md` | Company facts every AI skill reads first |
 | `decisions.md` | Log of important decisions and why |
-| `docs/diagrams/` | App design (trust boundaries TB1 to TB8) and how it's built and run (TB9, TB10) |
+| `docs/diagrams/` | Level 0 context, Level 1 data flows, App design (TB1 to TB8, TB11), how it's built and run (TB6, TB9, TB10, TB12) and the two-page high-level design (release one, and the AWS target, not built) |
 | `.env.example` | Names of the settings the app will need. No values |
 
 ## Security
