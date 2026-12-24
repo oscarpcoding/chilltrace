@@ -7,6 +7,17 @@
 secrets/
 *.bak-before-aws-*
 
+# Terraform: state and variable files can hold passwords in plain text (SR-87)
+# .terraform.lock.hcl is left out on purpose: it pins provider versions, so commit it
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+crash.log
+crash.*.log
+
 # Claude Code personal settings
 .claude/settings.local.json
 .claude/settings.local.json.bak*
