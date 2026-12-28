@@ -30,13 +30,13 @@ ChillTrace serves two fictional café chains, Copper Finch Coffee and Juniper & 
 | Acknowledge it and record what they did, approved with a passkey | Load approved food safety guidance, with two people involved |
 | See their own café, or their own chain, and nothing else | See set-up data only, with no routine access to customer data |
 | Ask an AI chatbot about food safety, answered from approved documents | Register or revoke a sensor, with two people involved |
-| Invite an inspector to named cafés, read-only, until a set date (chain admins) | |
+| Invite an inspector to named cafés, read-only, until a set date (chain admins) | Review shared guidance before its due date |
 
 ChillTrace only monitors. It has no way to control a fridge.
 
 ## Architecture at a glance
 
-**Designed.** Red dashed groups are trust boundaries: places where something must be checked before it passes. Sensor readings go from the partner API into a queue, so none are lost if the back-end is down.
+**Designed.** Red dashed groups are trust boundaries: places where something must be checked before it passes. Sensor readings go from the partner API into a queue, so none are lost if the back-end is down. TB7 is the line between the two chains' data.
 
 ```mermaid
 %%{init: {"theme": "base", "flowchart": {"wrappingWidth": 400}, "themeVariables": {"fontSize": "15px", "lineColor": "#7A8783", "edgeLabelBackground": "#FFFFFF"}}}%%
@@ -60,25 +60,25 @@ flowchart TB
     end
 
     subgraph ai["AI zone (TB6)"]
-        direction LR
+        direction TB
         bot["Chatbot<br/>no data access"]:::service
         model["Guardrail and model<br/>Bedrock, London"]:::service
         bot <--> model
     end
 
-    subgraph data["Data (TB5, and TB7 between chains)"]
-        direction LR
-        queue["Reading<br/>queues"]:::store
+    subgraph data["Data (TB5, TB7)"]
+        direction TB
+        queue["Reading queues"]:::store
         db["PostgreSQL"]:::store
         files["File store"]:::store
         audit["Audit log"]:::store
         queue ~~~ db ~~~ files ~~~ audit
     end
 
-    subgraph out["Outside services, simulated (TB8, TB11)"]
-        direction LR
-        people["Texts and<br/>emails"]:::person
-        supplier["Parts<br/>supplier"]:::person
+    subgraph out["Simulated (TB8, TB11)"]
+        direction TB
+        people["Texts and emails"]:::person
+        supplier["Parts supplier"]:::person
         people ~~~ supplier
     end
 
