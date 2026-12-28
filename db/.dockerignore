@@ -1,0 +1,4 @@
+# Allow-list: nothing enters the image unless it is named here.
+*
+!pg_hba.conf
+!start.sh

@@ -1,0 +1,3 @@
+# Allow-list: nothing enters the image unless it is named here.
+*
+!forward.py

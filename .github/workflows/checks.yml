@@ -1,0 +1,54 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 6 * * 1" # Mondays, so new weaknesses are found even in a quiet week
+  workflow_dispatch:
+
+# Least privilege: the workflow token can only read. No job is given a secret.
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/setup-local.sh # throwaway passwords, for this run only
+      - run: docker compose up --build --wait --wait-timeout 180
+      - run: docker compose run --build --rm tests
+      - run: scripts/check-setup.sh
+
+  code-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/scan.sh code
+
+  package-and-image-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Packages first: it reads the lock file, so a bad package is caught before it's installed.
+      - run: scripts/scan.sh packages
+      - run: scripts/scan.sh settings
+      - run: docker build --target app -t chilltrace-backend:local backend
+      - run: docker build -t chilltrace-db:local db
+      - run: docker build -t chilltrace-front:local front
+      - run: scripts/scan.sh images

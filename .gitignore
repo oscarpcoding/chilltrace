@@ -35,3 +35,8 @@ founder-interview-notes.md
 # Arko tool files installed locally (unpinned @latest install instructions; not project guidance)
 .claude/commands/arko.md
 .claude/skills/arko/
+
+# Python and scanner working files
+__pycache__/
+.venv/
+.scan-cache/
