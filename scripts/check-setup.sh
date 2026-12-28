@@ -47,6 +47,9 @@ open=$(docker inspect -f '{{range $port, $bind := .NetworkSettings.Ports}}{{rang
 rules=$(docker compose exec -T db awk '$1 ~ /^host/ {print $5 == "" ? "?" : $4}' /etc/chilltrace/pg_hba.conf | sort -u | tr -d '\r')
 [ "$rules" = samenet ] && pass "the database only accepts its own network" || fail "the database accepts connections from: $rules"
 
+docker compose exec -T db migrate.sh --check >/dev/null 2>&1 \
+  && pass "the database has every migration" || fail "a database migration is missing or was edited: see docker compose exec db migrate.sh --check"
+
 # Tries a real connection. "blocked" only counts if the same command can reach something it should.
 reach() { # reach <service> <host> <port>
   docker compose exec -T "$1" python -c 'import socket, sys

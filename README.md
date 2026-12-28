@@ -100,7 +100,7 @@ The detailed versions are in [docs/diagrams](docs/diagrams): [data flows](docs/d
 
 ## The most important control: chains stay apart
 
-**Designed.** A Copper Finch manager changes the address in their browser to ask for a Juniper & Oak fridge. Two separate layers have to fail before anything leaks.
+**Designed. The database layer is built and tested; the back-end check comes with sign-in.** A Copper Finch manager changes the address in their browser to ask for a Juniper & Oak fridge. Two separate layers have to fail before anything leaks.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"actorBkg": "#1B211F", "actorBorder": "#9AA8A3", "actorTextColor": "#FFFFFF", "actorLineColor": "#7A8783", "signalColor": "#1B211F", "signalTextColor": "#1B211F", "noteBkgColor": "#FBE9E7", "noteBorderColor": "#B3261E", "noteTextColor": "#1B211F", "labelBoxBkgColor": "#E4EDE9", "labelBoxBorderColor": "#7A8783", "labelTextColor": "#1B211F", "loopTextColor": "#1B211F"}}}%%
@@ -223,7 +223,8 @@ A demo needs an approved cost plan and a budget alert first. The one place it's 
 | Design | Diagrams and [decision records](docs/adr/README.md) | Done |
 | Secure pipeline | Four required checks on every pull request | **Built** |
 | App foundation | Back-end health check, encrypted database connection, locked-down containers | **Built** |
-| Signed sensor readings | Test first, small pull requests | Next |
+| Database and chain separation | Test first, small pull requests | **Built** |
+| Signed sensor readings | The same | Next |
 | Red alert | The same | After readings |
 | Website and sign-in | The same | Planned |
 | AI chatbot | The same, plus attack tests | Planned, after the website |
@@ -235,7 +236,7 @@ A demo needs an approved cost plan and a budget alert first. The one place it's 
 | Workload | Technology | Why | Status |
 |---|---|---|---|
 | Back-end | Python 3.14, FastAPI | Checks every input against a defined shape | **Built:** health check only |
-| Records | PostgreSQL 18 | The database itself can refuse another chain's rows | **Built:** limited login. Chain separation is next |
+| Records | PostgreSQL 18 | The database itself can refuse another chain's rows | **Built:** limited login and chain separation |
 | Running locally | Docker Compose, then Kubernetes | Free, with the same containers as production | **Built:** Compose |
 | Pipeline | GitHub Actions, gitleaks, Semgrep, Trivy | Finds secrets, code flaws and weak packages before a merge | **Built** |
 | Long-running services in production | Amazon EKS | Network rules and a separate role for each service | Designed |
@@ -256,10 +257,11 @@ A demo needs an approved cost plan and a budget alert first. The one place it's 
 | Safe errors | A crash returns a reference number, never its details | SR-19 | **Built** |
 | Limited database login | The app isn't the database owner and can't change its structure | SR-20 | **Built** |
 | AI assistants kept in check | Read-only cloud access, and a pull request for every change | SR-69 | **Built** |
-| Chain separation | Checked in the back-end, then again by the database | SR-17, SR-20 | Designed |
+| Chain separation | Checked in the back-end, then again by the database | SR-17, SR-20 | **Built** in the database. The back-end check is designed |
+| Evidence that can't be edited | The app can add readings, never change or delete them | SR-18 | **Built** for readings |
 | Signed readings | Fake, altered and replayed readings are refused | SR-11, SR-13 | Designed |
 | Fresh approval | Being signed in is never enough. Each submission needs a passkey | SR-01 | Designed |
-| Trusted evidence | The audit log can be added to, never changed | SR-18 | Designed |
+| Tamper-evident audit log | Kept in a separate store, where any change shows | SR-18 | Designed. For now it's an add-only table |
 | Chatbot with no power | Two read-only lookups and two drafts. A manager confirms | SR-27, SR-81, SR-93 | Designed |
 
 The requirement numbers are explained in [How to read the requirement IDs](docs/requirements/README.md).
@@ -283,18 +285,18 @@ You need Docker. It's free, and nothing can be reached from other devices.
 ```bash
 scripts/setup-local.sh                   # creates local passwords and a certificate
 docker compose up --build --wait         # starts everything
-docker compose run --build --rm tests    # runs the tests
+scripts/test.sh                          # runs the tests on a throwaway database
 scripts/check-setup.sh                   # checks pinning, rights and open ports
 scripts/scan.sh code                     # also: packages, settings, images
 ```
 
-The health check is at <http://127.0.0.1:8000/health>. Stop everything with `docker compose down`. If you plan to commit, run `pre-commit install` once, so that gitleaks checks each commit for secrets.
+The health check is at <http://127.0.0.1:8000/health>. Stop everything with `docker compose down`. After pulling an update, rebuild with the second command, then run `docker compose exec db migrate.sh` to update the database. If you plan to commit, run `pre-commit install` once, so that gitleaks checks each commit for secrets.
 
 ## What's in the repository
 
 ```text
 backend/                     FastAPI back-end and its tests
-db/                          Database image, connection rules and the limited login
+db/                          Database image, tables, chain rules and the limited login
 front/                       Local only: stands in for production's load balancers
 scripts/                     Local set-up, set-up checks and security scans
 compose.yaml                 Runs the local profile
