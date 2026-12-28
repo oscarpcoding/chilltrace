@@ -6,10 +6,11 @@
 ChillTrace is a **fictional** London company that monitors café-chain fridges. Sensors watch
 every fridge around the clock, the right person is alerted when something goes wrong, and
 ChillTrace keeps trustworthy, time-stamped evidence of what happened and how staff responded.
-Each sensor is designed to prove its identity with its own certificate (AWS IoT Core, planned).
+Each sensor is designed to sign its readings, so a fake or altered one is refused.
 
-It's a portfolio project showing security across the whole SDLC. The app is at an
-early stage: it starts, checks its own health, and is tested and scanned on every pull request.
+It's a portfolio project showing security across the whole SDLC: **designed for production, built
+by me, deployed on demand for demonstration**. The production design is for AWS but isn't
+running; the [deployment profiles](docs/deployment-profiles.md) explain what runs where. The app is at an early stage: it starts, checks its own health, and is tested and scanned on every pull request.
 ChillTrace, its customers and its people are fictional, and all data is fake.
 
 ## What's here
@@ -18,7 +19,8 @@ ChillTrace, its customers and its people are fictional, and all data is fake.
 |---|---|
 | `company.md` | Company facts every AI skill reads first |
 | `decisions.md` | Log of important decisions and why |
-| `docs/diagrams/` | Level 0 context, Level 1 data flows, App design (TB1 to TB8, TB11), how it's built and run (TB6, TB9, TB10, TB12) and the two-page high-level design (release one, and the AWS target, not built) |
+| `docs/diagrams/` | Level 0 context, Level 1 data flows, App design (TB1 to TB8, TB11), how it's built and run (TB6, TB9, TB10, TB12) and the two-page high-level design (the local version, and production on AWS) |
+| `docs/deployment-profiles.md` | Production, demo, showcase and local: what changes, what never does |
 | `backend/` | The back-end (FastAPI) and its tests |
 | `db/` | The database image, its connection rules and the back-end's limited login |
 | `front/` | Local only: a small pass-through that stands in for production's load balancers |
@@ -27,7 +29,7 @@ ChillTrace, its customers and its people are fictional, and all data is fake.
 
 ## Run it on your machine
 
-You need Docker. Everything is free, and nothing is reachable from other devices.
+This is the local profile. You need Docker. Everything is free, and nothing is reachable from other devices.
 
 ```bash
 scripts/setup-local.sh                   # creates local passwords and a certificate
