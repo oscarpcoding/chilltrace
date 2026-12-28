@@ -1,6 +1,9 @@
 """Database access."""
 
 import logging
+from collections.abc import Iterator
+from contextlib import contextmanager
+from uuid import UUID
 
 import psycopg
 
@@ -22,6 +25,21 @@ def connect(settings: Settings) -> psycopg.Connection:
         sslrootcert=settings.db_ca_file,
         ssl_min_protocol_version="TLSv1.3",
     )
+
+
+@contextmanager
+def for_chain(conn: psycopg.Connection, chain_id: UUID) -> Iterator[None]:
+    """One transaction that can only see this chain's rows. The database enforces it (SR-20).
+
+    The chain must come from our own records, never from a request.
+    """
+    # Inside another transaction, the chain would stay set after this block ended.
+    if conn.info.transaction_status != psycopg.pq.TransactionStatus.IDLE:
+        raise RuntimeError("for_chain needs a connection with no transaction open")
+    with conn.transaction():
+        # "true" clears it when the transaction ends, so a reused connection starts with none.
+        conn.execute("SELECT set_config('chilltrace.chain_id', %s, true)", (str(UUID(str(chain_id))),))
+        yield
 
 
 def is_ready(settings: Settings) -> bool:

@@ -2,3 +2,5 @@
 *
 !pg_hba.conf
 !start.sh
+!migrate.sh
+!migrations
