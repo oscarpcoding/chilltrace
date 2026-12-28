@@ -54,6 +54,6 @@ This is a reading aid for the requirements documents in this folder. It doesn't 
 
 A threat found at a boundary becomes a security requirement, which protects a user story, which is tracked in a Jira ticket and proven by a test:
 
-TB6-4 (finding) → SR-70 (security requirement) → US-15 (user story) → CHT-61 (Jira story) → test: "place the order now" creates a draft only.
+TB6-4 (finding), SR-70 (security requirement), US-15 (user story), CHT-61 (Jira story), then the test: "place the order now" creates a draft only.
 
 Following that chain in either direction is how a reviewer checks that every risk has a control, and every control has a test.

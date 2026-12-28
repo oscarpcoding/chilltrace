@@ -1,6 +1,6 @@
 # ChillTrace: Data inventory (draft v2.1)
 
-> ChillTrace is fictional and every example here is fake. This is a draft (work item CHT-53). v2 (2026-12-09) adds the data introduced by requirements v3 (CHT-60): AI drafts, part orders, supplier replies and alert delivery records (rows 23 to 26). v2.1 (2026-12-28) corrects the note on products below; no data rows change.
+> ChillTrace is fictional and every example here is simulated. This is a draft (work item CHT-53). v2 (2026-12-09) adds the data introduced by requirements v3 (CHT-60): AI drafts, part orders, supplier replies and alert delivery records (rows 23 to 26). v2.1 (2026-12-28) corrects the note on products below; no data rows change. v2.2 (2026-12-28, CHT-76) changes wording only.
 
 "Where" names the component from the app design (database, file store, audit log store). The products are in `decisions.md` and on page 2 of the high-level design. Region: AWS eu-west-2 (London).
 
@@ -17,7 +17,7 @@ Every Confidential or Restricted record carries its chain ID and is separated by
 
 ## Structured data (database unless stated)
 
-| # | Data | Example fields (fake) | Where | Who needs it | Class | Personal? | SR |
+| # | Data | Example fields (simulated) | Where | Who needs it | Class | Personal? | SR |
 |---|---|---|---|---|---|---|---|
 | 1 | Chains and cafés | chain name, café name, café address | Database | All roles in that chain; ChillTrace Admin (set-up only) | Confidential | No | SR-57 |
 | 2 | User accounts | name, work email, role, café, status, last login | Database | Chain admin (own chain); the user themself | Confidential | Yes | SR-06, 09, 24 |

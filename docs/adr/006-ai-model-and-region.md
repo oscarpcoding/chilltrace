@@ -8,7 +8,7 @@
 
 ## Context
 
-Questions and document extracts are customer data, so they must stay in the UK (D-07). The chatbot must not hold a long-lived key.
+Questions and document extracts are chain data, so they must stay in the UK (D-07). The chatbot must not hold a long-lived key.
 
 ## Options
 
