@@ -20,7 +20,7 @@ The records are closely linked. The failure that would end the company is one ch
 
 ## Decision
 
-RDS for PostgreSQL in production, and the same version of Postgres in a container locally. Each service has its own limited login. No service signs in as the owner.
+RDS for PostgreSQL in production, and the same version of PostgreSQL in a container locally. Each service has its own limited login. No service signs in as the owner.
 
 ## Consequences
 

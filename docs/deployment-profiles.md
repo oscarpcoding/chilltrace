@@ -6,6 +6,7 @@
 |---|---|---|---|
 | v1 | 2026-12-28 | Signed off by the security engineer, 2026-12-28 (CHT-72) | First version (D-42 to D-46) |
 | v1.1 | 2026-12-28 | Signed off by the security engineer, 2026-12-28 (CHT-75) | Adds the chatbot's guardrail and the file check (D-50 to D-52) |
+| v1.2 | 2026-12-28 | Signed off by the security engineer, 2026-12-28 (CHT-76) | Wording only: "simulated" used throughout |
 
 ChillTrace is **designed for production, built by me, deployed on demand for demonstration**.
 
@@ -15,7 +16,7 @@ There is one architecture and one codebase. The diagrams, requirements and decis
 
 | | Production | Demo | Showcase | Local |
 |---|---|---|---|---|
-| **What it is** | The full design (high-level design, page 2) | The same Terraform modules, small, on AWS | A static website: screens with made-up data, the recorded walkthrough and the diagrams | The app on the engineer's machine |
+| **What it is** | The full design (high-level design, page 2) | The same Terraform modules, small, on AWS | A static website: screens with simulated data, the recorded walkthrough and the diagrams | The app on the engineer's machine |
 | **Status** | Documented, not run | Not built yet | Not built yet | The first part runs today (CHT-69) |
 | **When it runs** | Never, for this project | Created before a demo, destroyed after it | Always on | While building and testing |
 | **AWS accounts** | Four: management, production, log archive, security tooling | One | None | None |

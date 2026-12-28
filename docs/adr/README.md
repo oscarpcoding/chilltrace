@@ -12,7 +12,7 @@ The dated log of every decision is [decisions.md](../../decisions.md). The D, SR
 | [ADR-002](002-reading-intake.md) | Sensor readings arriving every 5 minutes | one queue per chain, not a stream |
 | [ADR-003](003-relational-database.md) | Chains, cafés, fridges, readings, alerts and users | PostgreSQL, with chain separation in the database |
 | [ADR-004](004-event-driven-functions.md) | Checking a file when it arrives, and noticing a demo that has run too long | two small functions |
-| [ADR-005](005-sign-in.md) | Customers on the website, and ChillTrace staff on the admin portal | Amazon Cognito, called only by our server |
+| [ADR-005](005-sign-in.md) | Café chain users on the website, and ChillTrace staff on the admin portal | Amazon Cognito, called only by our server |
 | [ADR-006](006-ai-model-and-region.md) | Answering food safety questions and suggesting drafts | Amazon Nova on Bedrock, London only |
 | [ADR-007](007-knowledge-base.md) | Finding the right document extracts for a question | our own search in PostgreSQL |
 | [ADR-008](008-guardrails-and-tools.md) | Stopping a tricked or mistaken model from doing harm | guardrails, two lookups, two drafts |

@@ -4,7 +4,7 @@
 
 | Status | Workload | Decisions |
 |---|---|---|
-| Accepted, 2026-12-28 (CHT-75) | Customers on the website, and ChillTrace staff on the admin portal | D-36, D-40, D-41 |
+| Accepted, 2026-12-28 (CHT-75) | Café chain users on the website, and ChillTrace staff on the admin portal | D-36, D-40, D-41 |
 
 ## Context
 
