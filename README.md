@@ -19,7 +19,7 @@ ChillTrace, its customers and its people are fictional, and all data is fake.
 |---|---|
 | `company.md` | Company facts every AI skill reads first |
 | `decisions.md` | Log of important decisions and why |
-| `docs/diagrams/` | Level 0 context, Level 1 data flows, App design (TB1 to TB8, TB11), how it's built and run (TB6, TB9, TB10, TB12) and the two-page high-level design (the local version, and production on AWS) |
+| `docs/diagrams/` | Level 0 context, Level 1 data flows, App design (TB1 to TB8, TB11), how it's built and run (TB6, TB9, TB10, TB12) and the high-level design. The last two have a page for production and a page for the local profile |
 | `docs/deployment-profiles.md` | Production, demo, showcase and local: what changes, what never does |
 | `backend/` | The back-end (FastAPI) and its tests |
 | `db/` | The database image, its connection rules and the back-end's limited login |
