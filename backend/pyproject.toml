@@ -1,0 +1,28 @@
+[project]
+name = "chilltrace-backend"
+version = "0.1.0"
+description = "ChillTrace back-end (training project, simulated data only)"
+requires-python = "==3.14.*"
+dependencies = [
+    "fastapi==0.168.3",
+    "psycopg[binary]==3.3.10",
+    "pydantic==2.14.4",
+    "uvicorn==0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2==2.18.1",
+    "pytest==9.2.0",
+]
+
+[tool.uv]
+package = false
+# Seven-day wait: ignore anything published after this date, because malicious
+# releases are often caught within days. Move it forward when updating packages.
+exclude-newer = "2026-12-21T00:00:00Z"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q -p no:cacheprovider"

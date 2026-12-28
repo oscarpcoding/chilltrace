@@ -1,0 +1,114 @@
+# The "local" profile: ChillTrace on one machine, for building and testing. The design
+# is for production on AWS (docs/diagrams/). All data is simulated.
+# First time: run scripts/setup-local.sh, then: docker compose up --build --wait
+name: chilltrace
+
+services:
+  db:
+    build: ./db
+    image: chilltrace-db:local
+    environment:
+      POSTGRES_DB: chilltrace
+      POSTGRES_USER: chilltrace_owner
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_owner_password
+    secrets: [db_owner_password, db_app_password, db_tls_cert, db_tls_key]
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    # No "ports": only containers on the data network can reach the database.
+    networks: [data]
+    read_only: true
+    tmpfs: [/tmp, "/var/run/postgresql:uid=70,gid=70,mode=0775"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      # Over TCP, because the temporary server used during set-up only listens on a socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "chilltrace_app", "-d", "chilltrace"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    build:
+      context: ./backend
+      target: app
+    image: chilltrace-backend:local
+    environment: &backend-settings
+      DB_HOST: db
+      DB_NAME: chilltrace
+      DB_USER: chilltrace_app
+      DB_PASSWORD_FILE: /run/secrets/db_app_password
+      DB_CA_FILE: /run/secrets/db_ca_cert
+    # The limited login only. The owner's password never reaches the back-end.
+    secrets: [db_app_password, db_ca_cert]
+    # Private networks only, so a break-in here has no way to send data out.
+    networks: [data, inside]
+    depends_on:
+      db: {condition: service_healthy}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 5s
+      timeout: 6s
+      retries: 10
+
+  # Local only: stands in for production's load balancers. Not part of the production design.
+  # Passes requests to the back-end. It has a way out to the internet, because Docker needs
+  # one to publish a port, but it holds no secrets and can't reach the database.
+  front:
+    build: ./front
+    image: chilltrace-front:local
+    # 127.0.0.1 keeps the app on this machine. Without it, Docker listens on every network.
+    ports: ["127.0.0.1:8000:8000"]
+    networks: [inside, web]
+    depends_on:
+      backend: {condition: service_healthy}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 5s
+      timeout: 6s
+      retries: 10
+
+  tests:
+    profiles: [test]
+    build:
+      context: ./backend
+      target: test
+    image: chilltrace-tests:local
+    environment: *backend-settings
+    secrets: [db_app_password, db_ca_cert]
+    networks: [data]
+    depends_on:
+      db: {condition: service_healthy}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  data:
+    internal: true # no route to the internet
+  inside:
+    internal: true
+  web: {}
+
+volumes:
+  db-data: {}
+
+secrets:
+  db_owner_password:
+    file: ./secrets/db_owner_password
+  db_app_password:
+    file: ./secrets/db_app_password
+  db_ca_cert:
+    file: ./secrets/db_ca_cert
+  db_tls_cert:
+    file: ./secrets/db_tls_cert
+  db_tls_key:
+    file: ./secrets/db_tls_key
