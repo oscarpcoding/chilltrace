@@ -5,6 +5,7 @@
 | Version | Date | Status | Change |
 |---|---|---|---|
 | v1 | 2026-12-28 | Signed off by the security engineer, 2026-12-28 (CHT-72) | First version (D-42 to D-46) |
+| v1.1 | 2026-12-28 | Signed off by the security engineer, 2026-12-28 (CHT-75) | Adds the chatbot's guardrail and the file check (D-50 to D-52) |
 
 ChillTrace is **designed for production, built by me, deployed on demand for demonstration**.
 
@@ -56,6 +57,8 @@ Written down so that they are never mistaken for the design.
 | The audit log and the app are on one machine | There is only one machine | The app's login can't change the log. Demo and production keep it in a locked store |
 | Disk encryption comes from the machine, not the app | There is no cloud key service | SR-86: disk encryption is checked before each demo |
 | A small front container stands in for the load balancers | AWS load balancers don't run locally | It holds no secrets and can't reach the database |
+| The chatbot's replies and its guardrail are simulated | AWS charges for both | The same code path runs, with a stand-in. Real replies can't be switched on without the real guardrail (SR-92) |
+| The file check runs in a container instead of AWS Lambda | Lambda runs on AWS | The same code, with the same limits: quarantine only, no internet (SR-95) |
 | **To fix:** browser to front container, and front container to back-end, aren't encrypted | Only the health check exists so far | Must be done before sign-in is built |
 
 ## Rules for running a demo

@@ -4,6 +4,12 @@ Every important decision, newest first. Colleagues read this before they work.
 
 | Date | Decision | Decided by | Why |
 | --- | --- | --- | --- |
+| 2026-12-28 | Sign-off review of requirements v11 (D-52): one file check per chain, plus one for shared guidance; only the chatbot service may call the AI model that search needs; lookups never return text a person typed; repeated blocked attempts raise an alert (CHT-75) | Security engineer | Each one limits how far a single mistake or a tricked model can reach |
+| 2026-12-28 | One platform for each kind of work, each with a decision record in [docs/adr](docs/adr/README.md) (D-47). Long-running services stay on EKS, readings stay on SQS and records stay in PostgreSQL. No data stream | Security engineer | The design target is about 10 readings a second. A stream would solve a problem ChillTrace doesn't have, and be one more thing to secure |
+| 2026-12-28 | The AI chatbot is designed now and built after the signed readings, the red alert and the website (D-48) | Security engineer | The alert is the core of the product. The chatbot also needs people signed in before its checks mean anything |
+| 2026-12-28 | The chatbot keeps its two drafts and gains two read-only lookups. The model can only ask; the back-end checks and does the work (D-49) | Security engineer | A model can be tricked. If it holds no permissions, a tricked model can't read or change anything itself |
+| 2026-12-28 | Amazon Bedrock Guardrails checks every question, extract and answer, using the UK profile (D-50). **Changes** the 2026-12-14 London-only rule: this one cross-region profile is allowed, because London is its only destination. Nothing is switched on before a cost plan | Security engineer | A second layer, in case our own checks miss something. The data still stays in London |
+| 2026-12-28 | Two small AWS Lambda functions: one checks uploaded files, one warns when a demo has run past its end time (D-51) | Security engineer | A harmful file should be opened somewhere with nothing worth stealing. A forgotten demo costs money |
 | 2026-12-28 | Sign-off review of requirements v10 (D-46): AWS accepts the pipeline only from this repository, on `main`, after approval, with short-lived credentials; every demo has an end time, with an alert once it passes; only approved addresses can reach a demo (CHT-72) | Security engineer | Whoever controls the pipeline controls the AWS account, so it needs the tightest limits. A forgotten or open demo costs money and can be attacked |
 | 2026-12-28 | Design for production, deploy on demand (D-42). One architecture and codebase, described as production, with four profiles that differ only by settings: production, demo, showcase and local. **Changes** 2026-12-14 and 2026-12-17: AWS is the design, not a later target. The £0 limit stays until a cost plan is approved. Goes through requirements v10 (CHT-72) | Security engineer | The work should show a production design without paying to run one. See `docs/deployment-profiles.md` |
 | 2026-12-28 | Security is the same in every profile that runs the app (D-43). Differences the local machine can't avoid are written down | Security engineer | A control that can be switched off for a demo can be left off by mistake |
@@ -70,7 +76,7 @@ For the 2026-12-14 tech stack decision (CHT-64). gitleaks stays in the pipeline 
 
 ## Production design reasons (HLD page 2)
 
-For the 2026-12-17 design set decision (CHT-63) and the 2026-12-28 change of approach (D-42). This is the design. Nothing is created in AWS until a cost plan is approved.
+For the 2026-12-17 design set decision (CHT-63) and the 2026-12-28 change of approach (D-42). This is the design. Nothing is created in AWS until a cost plan is approved. The main choices also have a one-page record each in [docs/adr](docs/adr/README.md).
 
 | Choice | Why I chose it | What I rejected, and why |
 | --- | --- | --- |
@@ -88,6 +94,8 @@ For the 2026-12-17 design set decision (CHT-63) and the 2026-12-28 change of app
 | **VPC endpoints** | Services reach S3, SQS, Secrets Manager and Bedrock without crossing the internet | Using the NAT gateway for AWS services: every service would need a way out |
 | **Secrets Manager and KMS** | Each service reads only its own secret, every read is logged, and secrets can be changed without a release (INF-15) | Kubernetes Secrets alone: weaker logging and rotation. Parameter Store: cheaper, but no built-in rotation |
 | **ECR** | Private image store inside AWS, with scanning and tags that can't be overwritten | Docker Hub or GitHub's registry: another outside service that production would depend on |
+| **AWS Lambda, for two jobs only** | The file check and the demo expiry alert happen now and then, and each needs very few rights (ADR-004) | Doing both in the back-end: it holds database access, so it shouldn't open untrusted files |
+| **Amazon Bedrock Guardrails** | Checks what goes into and out of the model, for known tricks and harmful wording. The chatbot's role is refused without it (ADR-008) | Relying on it alone: no filter catches everything, so our own checks stay |
 | **SES and End User Messaging** | Email and text alerts under the same access rules and activity log as the rest. Simulated for this project | Twilio or SendGrid: another supplier holding contact details and another key to protect |
 | **CloudWatch** | Alarms when a "still alive" signal stops (SR-80), without running a monitoring system | Prometheus and Grafana in the cluster: more to run, and they fail with the cluster |
 | **External monitor** | Notices when the whole AWS side is down, which nothing inside it can | CloudWatch alone: it shares the failure it should report |
