@@ -36,65 +36,64 @@ ChillTrace only monitors. It has no way to control a fridge.
 
 ## Architecture at a glance
 
-**Designed.** Red dashed groups are trust boundaries: places where something must be checked before it passes.
+**Designed.** Red dashed groups are trust boundaries: places where something must be checked before it passes. Sensor readings go from the partner API into a queue, so none are lost if the back-end is down.
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"fontSize": "15px", "lineColor": "#7A8783", "edgeLabelBackground": "#FFFFFF"}}}%%
+%%{init: {"theme": "base", "flowchart": {"wrappingWidth": 400}, "themeVariables": {"fontSize": "15px", "lineColor": "#7A8783", "edgeLabelBackground": "#FFFFFF"}}}%%
 flowchart TB
-    users["Café chain users"]:::person
-    staff["Inspectors and<br/>ChillTrace Admins"]:::person
-    partner["Sensor partner"]:::person
+    outside["Café chain users, inspectors, ChillTrace Admins<br/>and the sensor partner"]:::person
 
-    subgraph doors["Front doors: TB1, TB2, TB3"]
+    subgraph doors["Front doors (TB1, TB2, TB3)"]
+        direction LR
         web["Website"]:::service
         portal["Admin portal"]:::service
         papi["Partner API"]:::service
+        web ~~~ portal ~~~ papi
     end
 
-    subgraph core["App: TB4"]
-        backend["Back-end<br/>checks role, chain and café"]:::main
+    subgraph core["App (TB4)"]
+        direction LR
+        backend["Back-end<br/>checks role, chain, café"]:::main
         workers["Alert workers<br/>one set per chain"]:::service
         orders["Order sender"]:::service
+        backend ~~~ workers ~~~ orders
     end
 
-    subgraph ai["AI zone: TB6"]
-        bot["Chatbot<br/>holds no data access"]:::service
-        model["Guardrail and model<br/>Amazon Bedrock, London"]:::service
+    subgraph ai["AI zone (TB6)"]
+        direction LR
+        bot["Chatbot<br/>no data access"]:::service
+        model["Guardrail and model<br/>Bedrock, London"]:::service
+        bot <--> model
     end
 
-    subgraph data["Data: TB5, and TB7 between chains"]
-        queue["Reading queues"]:::store
+    subgraph data["Data (TB5, and TB7 between chains)"]
+        direction LR
+        queue["Reading<br/>queues"]:::store
         db["PostgreSQL"]:::store
         files["File store"]:::store
         audit["Audit log"]:::store
+        queue ~~~ db ~~~ files ~~~ audit
     end
 
-    people["Alert recipients<br/>simulated, TB8"]:::person
-    supplier["Parts supplier<br/>simulated, TB11"]:::person
+    subgraph out["Outside services, simulated (TB8, TB11)"]
+        direction LR
+        people["Texts and<br/>emails"]:::person
+        supplier["Parts<br/>supplier"]:::person
+        people ~~~ supplier
+    end
 
-    users --> web
-    staff --> portal
-    partner --> papi
-    web <--> backend
-    portal <--> backend
-    papi --> queue
-    queue --> backend
-    backend <--> bot
-    bot <--> model
-    backend <--> db
-    backend <--> files
-    backend --> audit
-    backend <--> orders
-    workers <--> db
-    workers --> people
-    orders <--> supplier
+    outside --> doors
+    doors <--> core
+    core <--> ai
+    core <--> data
+    core <--> out
 
     classDef person fill:#E4EDE9,stroke:#7A8783,color:#1B211F
     classDef service fill:#FFFFFF,stroke:#7A8783,color:#1B211F
-    classDef main fill:#1B211F,stroke:#1B211F,color:#FFFFFF
+    classDef main fill:#1B211F,stroke:#9AA8A3,color:#FFFFFF
     classDef store fill:#F4F0E8,stroke:#7A8783,color:#1B211F
     classDef boundary fill:#FDF5F4,stroke:#B3261E,stroke-width:2px,stroke-dasharray:6 4,color:#8C1D18
-    class doors,core,ai,data boundary
+    class doors,core,ai,data,out boundary
 ```
 
 The detailed versions are in [docs/diagrams](docs/diagrams): [data flows](docs/diagrams/chilltrace-data-flows.png), [the AWS design](docs/diagrams/chilltrace-hld-page2.png) and [how it's built and run](docs/diagrams/chilltrace-built-and-run-production.png).
@@ -104,7 +103,7 @@ The detailed versions are in [docs/diagrams](docs/diagrams): [data flows](docs/d
 **Designed.** A Copper Finch manager changes the address in their browser to ask for a Juniper & Oak fridge. Two separate layers have to fail before anything leaks.
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"actorBkg": "#1B211F", "actorBorder": "#1B211F", "actorTextColor": "#FFFFFF", "actorLineColor": "#7A8783", "signalColor": "#1B211F", "signalTextColor": "#1B211F", "noteBkgColor": "#FBE9E7", "noteBorderColor": "#B3261E", "noteTextColor": "#1B211F", "labelBoxBkgColor": "#E4EDE9", "labelBoxBorderColor": "#7A8783", "labelTextColor": "#1B211F", "loopTextColor": "#1B211F"}}}%%
+%%{init: {"theme": "base", "themeVariables": {"actorBkg": "#1B211F", "actorBorder": "#9AA8A3", "actorTextColor": "#FFFFFF", "actorLineColor": "#7A8783", "signalColor": "#1B211F", "signalTextColor": "#1B211F", "noteBkgColor": "#FBE9E7", "noteBorderColor": "#B3261E", "noteTextColor": "#1B211F", "labelBoxBkgColor": "#E4EDE9", "labelBoxBorderColor": "#7A8783", "labelTextColor": "#1B211F", "loopTextColor": "#1B211F"}}}%%
 sequenceDiagram
     participant M as Copper Finch<br/>manager
     participant B as Back-end
@@ -129,7 +128,7 @@ sequenceDiagram
 **Designed, and built after the website.** The design assumes the model will be fooled at some point, so the model holds no permissions. It can only ask, and the back-end decides.
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"actorBkg": "#1B211F", "actorBorder": "#1B211F", "actorTextColor": "#FFFFFF", "actorLineColor": "#7A8783", "signalColor": "#1B211F", "signalTextColor": "#1B211F", "noteBkgColor": "#FBE9E7", "noteBorderColor": "#B3261E", "noteTextColor": "#1B211F", "labelBoxBkgColor": "#E4EDE9", "labelBoxBorderColor": "#7A8783", "labelTextColor": "#1B211F", "loopTextColor": "#1B211F"}}}%%
+%%{init: {"theme": "base", "themeVariables": {"actorBkg": "#1B211F", "actorBorder": "#9AA8A3", "actorTextColor": "#FFFFFF", "actorLineColor": "#7A8783", "signalColor": "#1B211F", "signalTextColor": "#1B211F", "noteBkgColor": "#FBE9E7", "noteBorderColor": "#B3261E", "noteTextColor": "#1B211F", "labelBoxBkgColor": "#E4EDE9", "labelBoxBorderColor": "#7A8783", "labelTextColor": "#1B211F", "loopTextColor": "#1B211F"}}}%%
 sequenceDiagram
     participant U as Copper Finch<br/>staff
     participant B as Back-end
@@ -163,7 +162,7 @@ sequenceDiagram
 **Designed. Signed readings and the red alert are the next two pieces I'm building.**
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"actorBkg": "#1B211F", "actorBorder": "#1B211F", "actorTextColor": "#FFFFFF", "actorLineColor": "#7A8783", "signalColor": "#1B211F", "signalTextColor": "#1B211F", "noteBkgColor": "#E4EDE9", "noteBorderColor": "#7A8783", "noteTextColor": "#1B211F", "labelBoxBkgColor": "#E4EDE9", "labelBoxBorderColor": "#7A8783", "labelTextColor": "#1B211F", "loopTextColor": "#1B211F"}}}%%
+%%{init: {"theme": "base", "themeVariables": {"actorBkg": "#1B211F", "actorBorder": "#9AA8A3", "actorTextColor": "#FFFFFF", "actorLineColor": "#7A8783", "signalColor": "#1B211F", "signalTextColor": "#1B211F", "noteBkgColor": "#E4EDE9", "noteBorderColor": "#7A8783", "noteTextColor": "#1B211F", "labelBoxBkgColor": "#E4EDE9", "labelBoxBorderColor": "#7A8783", "labelTextColor": "#1B211F", "loopTextColor": "#1B211F"}}}%%
 sequenceDiagram
     participant S as Sensor<br/>partner
     participant P as Partner<br/>API
@@ -177,9 +176,7 @@ sequenceDiagram
         W->>B: Still too warm after the delay?
         W->>B: Raise a red alert
         W->>M: Alert (simulated message)
-        opt Nobody acknowledges in 15 minutes
-            Note over W: Head office is told
-        end
+        Note over W,M: No reply in 15 minutes:<br/>head office is told
         M->>B: Acknowledge and record the action
         Note over M,B: Each one is approved<br/>with a passkey, and logged
         S->>P: Three normal readings in a row
@@ -194,7 +191,7 @@ sequenceDiagram
 **The local profile's first part is built. The rest is designed.** There is one codebase. A profile changes size and number of copies, never security.
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"fontSize": "15px", "lineColor": "#7A8783", "edgeLabelBackground": "#FFFFFF"}}}%%
+%%{init: {"theme": "base", "flowchart": {"wrappingWidth": 400}, "themeVariables": {"fontSize": "15px", "lineColor": "#7A8783", "edgeLabelBackground": "#FFFFFF"}}}%%
 flowchart TB
     code["One codebase<br/>one architecture"]:::main
     security["The same security everywhere the app runs:<br/>sign-in, access checks, chain separation,<br/>encryption, audit log, least privilege"]:::secure
@@ -209,7 +206,7 @@ flowchart TB
     security --> local
     code --> show
 
-    classDef main fill:#1B211F,stroke:#1B211F,color:#FFFFFF
+    classDef main fill:#1B211F,stroke:#9AA8A3,color:#FFFFFF
     classDef secure fill:#FDF5F4,stroke:#B3261E,stroke-width:2px,color:#1B211F
     classDef profile fill:#FFFFFF,stroke:#7A8783,color:#1B211F
     classDef built fill:#DDEFE3,stroke:#2E7D4F,stroke-width:2px,color:#1B211F
