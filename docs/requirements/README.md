@@ -2,7 +2,7 @@
 
 > Fictional company for training purposes. All data is simulated.
 
-This is a reading aid for the requirements documents in this folder. It doesn't change any requirement. The current signed-off baseline is [2026-12-27_requirements_v9.md](2026-12-27_requirements_v9.md) (CHT-63, signed off 2026-12-27).
+This is a reading aid for the requirements documents in this folder. It doesn't change any requirement. The current signed-off baseline is [2026-12-28_requirements_v10.md](2026-12-28_requirements_v10.md) (CHT-72, signed off 2026-12-28).
 
 ## ID prefixes
 
@@ -38,6 +38,7 @@ This is a reading aid for the requirements documents in this folder. It doesn't 
 | (v7) | New or changed in version 7 |
 | (v8) | New or changed in version 8 |
 | (v9) | New or changed in version 9 |
+| (v10) | New or changed in version 10 |
 
 ## Priority (MoSCoW)
 
