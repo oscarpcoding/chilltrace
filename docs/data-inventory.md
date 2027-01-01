@@ -2,7 +2,7 @@
 
 > ChillTrace is fictional and every example here is simulated. First drafted under CHT-53. v3 was signed off by the security engineer on 2027-01-01 (CHT-77), apart from the retention periods that aren't agreed. v2 (2026-12-09) adds the data introduced by requirements v3 (CHT-60): AI drafts, part orders, supplier replies and alert delivery records (rows 23 to 26). v2.1 (2026-12-28) corrects the note on products below; no data rows change. v2.2 (2026-12-28, CHT-76) changes wording only. v3 (2027-01-01) adds the entity catalogue with owner, chain key and retention, rows 27 to 31, and where chatbot conversations are kept.
 
-"Where" names the component from the app design (database, file store, audit log store). The products are in `decisions.md` and on page 2 of the high-level design. Region: AWS eu-west-2 (London).
+"Where" names the component from architecture v2 (database, file store, audit log store). The products are in `decisions.md` and on page 1 of the high-level design v2. Region: AWS eu-west-2 (London).
 
 ## Classification levels
 
