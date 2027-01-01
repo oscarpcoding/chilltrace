@@ -27,6 +27,8 @@ Amazon Nova in London, called only by the chatbot service. Replies are simulated
 - Good: questions don't leave the UK.
 - Good: there's no key to steal.
 - Cost: a change of model needs the chatbot's security tests again (SR-63).
+- **Checked again 2027-01-01:** AWS lists Nova Micro, Lite and Pro as running inside London, with no cross-region profile needed.
+- **Risk:** the dates AWS gave as the earliest these models could be retired have passed. The newer Nova 2 Lite can be reached from London only through a global profile, which SR-45 refuses. Check again before building.
 
 ## Requirements served
 

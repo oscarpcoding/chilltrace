@@ -1,6 +1,6 @@
-# ChillTrace: Data inventory (draft v2.1)
+# ChillTrace: Data inventory (v3)
 
-> ChillTrace is fictional and every example here is simulated. This is a draft (work item CHT-53). v2 (2026-12-09) adds the data introduced by requirements v3 (CHT-60): AI drafts, part orders, supplier replies and alert delivery records (rows 23 to 26). v2.1 (2026-12-28) corrects the note on products below; no data rows change. v2.2 (2026-12-28, CHT-76) changes wording only.
+> ChillTrace is fictional and every example here is simulated. First drafted under CHT-53. v3 was signed off by the security engineer on 2027-01-01 (CHT-77), apart from the retention periods that aren't agreed. v2 (2026-12-09) adds the data introduced by requirements v3 (CHT-60): AI drafts, part orders, supplier replies and alert delivery records (rows 23 to 26). v2.1 (2026-12-28) corrects the note on products below; no data rows change. v2.2 (2026-12-28, CHT-76) changes wording only. v3 (2027-01-01) adds the entity catalogue with owner, chain key and retention, rows 27 to 31, and where chatbot conversations are kept.
 
 "Where" names the component from the app design (database, file store, audit log store). The products are in `decisions.md` and on page 2 of the high-level design. Region: AWS eu-west-2 (London).
 
@@ -45,11 +45,55 @@ Every Confidential or Restricted record carries its chain ID and is separated by
 | 15 | Inspection PDFs | inspection report, hash, version, verified status | File store (hash and status in database) | Manager uploads; chain admin verifies; head office, inspector read | Confidential | Likely (names in the report) | SR-21 |
 | 16 | Chain food safety documents | the chain's own procedures | File store | That chain's staff; the chatbot, for that chain only | Confidential | Unlikely | SR-26, 27 |
 | 17 | Shared guidance | approved general food safety guidance | File store (read-only area) | All chains read; approved people add | Internal | No | SR-22 |
-| 18 | Chatbot conversations | question, answer, sources shown | Database or file store (TBC) | The user; Security engineer for review; not other cafés | Confidential | Yes (may contain anything typed) | SR-45, 62 |
+| 18 | Chatbot conversations | question, answer, sources shown | Database (D-56) | The user. Anyone else needs an approved support grant (SR-97) | Confidential | Yes (may contain anything typed) | SR-62, 94, 97 |
 | 19 | Reports and exports | CSV or PDF of readings and actions | Generated on request; short-lived link | Same people who can see the data | Confidential | Yes | SR-53 |
 | 20 | Alert messages (simulated) | "Fridge 2 at Café A is above 8°C" | Alert service log | On-call person; Security engineer | Internal | No (no personal details in messages) | SR-30 |
 | 21 | App and error logs | request IDs, error codes | Log store | Engineers, Security engineer | Internal | Must not contain any | SR-19 |
 | 22 | Website content | marketing pages | Website | Anyone | Public | No | - |
+
+## Entity catalogue (v3)
+
+One row for each kind of data. The detail and the security requirements are in the tables above.
+
+- **Owner** is who decides about the data. For a chain's own data that is the chain, and ChillTrace looks after it on the chain's behalf.
+- **Chain key** is how the two chains are kept apart. "None" means the data belongs to no chain, and the reason is given.
+- **Retention:** "Not agreed" means the period is an open question (AS-05).
+
+| # | Entity | Owner | Class | Chain key | Retention |
+|---|---|---|---|---|---|
+| 1 | Chains and cafés | ChillTrace Admin | Confidential | Chain ID | Not agreed (SR-57) |
+| 2 | User accounts | The chain | Confidential | Chain ID. None for ChillTrace staff | Disabled after 60 days unused. Deletion not agreed |
+| 3 | Sign-in material | Security engineer | Restricted | Chain ID. Separate user pool for the portal | Removed with the account |
+| 4 | Sensors and fridges | ChillTrace Admin | Confidential | Chain ID, held by ChillTrace and never sent by a sensor | Not agreed |
+| 5 | Temperature readings | The chain | Confidential | Chain ID, set after the signature passes | Not agreed |
+| 6 | Alerts, acknowledgements and actions | The chain | Confidential | Chain ID | Not agreed |
+| 7 | Manual checks and repairs | The chain | Confidential | Chain ID | Not agreed |
+| 8 | Alert settings | The chain | Confidential | Chain ID | Not agreed |
+| 9 | Inspector invitations | The chain | Confidential | Chain ID | Access ends when the invitation expires. Record not agreed |
+| 10 | Contact details for alerts | The chain | Confidential | Chain ID | Removed when the contact is removed |
+| 11 | Support access grants | The chain | Confidential | Chain ID | Access ends when the grant expires. Record not agreed |
+| 12 | Chatbot usage | Security engineer | Internal | Chain ID | Not agreed |
+| 13 | Audit log | Security engineer | Restricted | Chain ID. None when a request is refused before its chain is known | Not agreed. Locked until the period ends |
+| 14 | AWS activity log | Security engineer | Restricted | None: it records AWS, not chains | Not agreed. Locked until the period ends |
+| 15 | Inspection PDFs | The chain | Confidential | One bucket for each chain | Not agreed |
+| 16 | Chain food safety documents | The chain | Confidential | One bucket for each chain | While in use. Old versions not agreed |
+| 17 | Shared guidance | ChillTrace Admin | Internal | None: both chains may read it, and it holds no chain data | While in use. Old versions not agreed |
+| 18 | Chatbot conversations | The chain | Confidential | Chain ID and person | **Not agreed. 30 days suggested** |
+| 19 | Reports and exports | The chain | Confidential | Chain ID, checked when the link is opened | Not stored. Link expiry not agreed |
+| 20 | Alert messages (simulated) | Security engineer | Internal | Chain ID | Same as alerts |
+| 21 | App and error logs | Security engineer | Internal | None: they must hold no chain data | Not agreed |
+| 22 | Website content | Product owner | Public | None: it is public | While in use |
+| 23 | AI drafts | The chain | Confidential | Chain ID | Unconfirmed: deleted after 24 hours. Confirmed: kept as the order or incident record |
+| 24 | Part orders | The chain | Confidential | Chain ID | Not agreed |
+| 25 | Supplier replies | The chain | Confidential | Chain ID, taken from the order | Same as the order |
+| 26 | Alert delivery records | The chain | Confidential | Chain ID | Same as alerts |
+| 27 | Search index: extracts and their search numbers **(v3, new)** | Whoever owns the document | Same as the document | One index for each chain, one for shared guidance | Removed with the document |
+| 28 | Unchecked readings in the intake queue **(v3, new)** | The sensor partner, until checked | Confidential | **None yet.** The chain is unknown until the signature passes (ADR-009) | Until processed, up to the queue's limit. Limit not agreed |
+| 29 | Files waiting in quarantine **(v3, new)** | Whoever uploaded the file | Confidential | One area for each chain, one for shared guidance | Until released or refused. Refused files not agreed |
+| 30 | Blocked chatbot attempts **(v3, new)** | Security engineer | Restricted | Chain ID | Same as the audit log. Never holds what was typed |
+| 31 | Sign-in sessions **(v3, new)** | Security engineer | Restricted | Chain ID | Until sign-out or expiry |
+
+**Live updates add no entity.** An open page asks for new data every 30 seconds, so there is no store of open connections (ADR-010).
 
 ## Held elsewhere, never in the database or file store
 
@@ -65,7 +109,7 @@ Every Confidential or Restricted record carries its chain ID and is separated by
 | Readings, alerts, actions, checks, inspection PDFs | Keep long enough to serve as food safety evidence | Period to verify against official food safety guidance and confirm with the DPO |
 | User accounts | Disabled after 60 days unused (SR-09), then deleted after a set period | Period to set with the DPO |
 | Audit and AWS logs | Longer than app data, protected from deletion | Period to set |
-| Chatbot conversations | Short and set on purpose (SR-62) | Period to set |
+| Chatbot conversations | Short and set on purpose (SR-62). 30 days suggested | Period to set |
 | Exports | Link expires; not stored | Expiry to set |
 | AI drafts | Unconfirmed after 24 hours: the draft content is deleted; the audit entries (created, expired) are kept. Confirmed drafts become the order or incident record | Decided by the security engineer, 2026-12-09 |
 | Part orders and supplier replies | Business record; replies kept with their order | Period to set with the DPO |
@@ -74,5 +118,5 @@ Every Confidential or Restricted record carries its chain ID and is separated by
 ## Open questions
 
 1. Retention periods: who sets them (DPO), and which food safety guidance applies?
-2. Where chatbot conversations are stored (row 18).
+2. Answered 2027-01-01: chatbot conversations are kept in the database (row 18, D-56).
 3. Whether inspection PDFs will contain staff names; if so, they need the personal data rules.

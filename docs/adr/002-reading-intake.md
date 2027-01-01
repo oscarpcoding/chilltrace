@@ -4,7 +4,7 @@
 
 | Status | Workload | Decisions |
 |---|---|---|
-| Accepted, 2026-12-28 (CHT-75) | Sensor readings arriving every 5 minutes | D-28, D-47 |
+| **Superseded by [ADR-009](009-one-intake-queue.md)**, 2027-01-01. Accepted 2026-12-28 (CHT-75) | Sensor readings arriving every 5 minutes | D-28, D-47 |
 
 ## Context
 

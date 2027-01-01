@@ -29,7 +29,7 @@ Searching by meaning needs an AI model that turns text into numbers (an embeddin
 - Good: chain separation stays in one place, with one set of tests.
 - Good: the chatbot has no way to ask for another chain's documents.
 - Cost: search quality is ours to test.
-- **Check again before building:** the embedding model is offered in London (Titan Text Embeddings V2 was, when checked on 2026-12-14).
+- **Check again before building:** the embedding model is offered in London (Titan Text Embeddings V2 was, when checked on 2026-12-14 and 2027-01-01).
 
 ## Requirements served
 

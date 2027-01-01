@@ -7,6 +7,7 @@
 | v1 | 2026-12-28 | Signed off by the security engineer, 2026-12-28 (CHT-72) | First version (D-42 to D-46) |
 | v1.1 | 2026-12-28 | Signed off by the security engineer, 2026-12-28 (CHT-75) | Adds the chatbot's guardrail and the file check (D-50 to D-52) |
 | v1.2 | 2026-12-28 | Signed off by the security engineer, 2026-12-28 (CHT-76) | Wording only: "simulated" used throughout |
+| v1.3 | 2027-01-01 | Signed off by the security engineer, 2027-01-01 (CHT-77) | Adds production and demo setting by setting, encryption between every part (D-57), and the local version's missing queue |
 
 ChillTrace is **designed for production, built by me, deployed on demand for demonstration**.
 
@@ -22,6 +23,24 @@ There is one architecture and one codebase. The diagrams, requirements and decis
 | **AWS accounts** | Four: management, production, log archive, security tooling | One | None | None |
 | **Who deploys** | The pipeline, from merged `main`, after approval | The same, with the engineer's approval for that run | The pipeline, from merged `main` | The engineer |
 | **Cost** | Not priced. Never paid for | Not priced. Needs an approved cost plan and a budget alert first (NFR-18) | £0 (GitHub Pages) | £0 |
+
+## Production and demo, setting by setting
+
+Each row is a setting in the Terraform modules. Security controls have no setting, so they aren't in this table. They are listed in the next section and are the same in both.
+
+| Setting | Production | Demo | Why the demo differs | Risk accepted |
+|---|---|---|---|---|
+| AWS accounts | 4 | 1 | Four are slow to create and remove | Security: see D-45 below |
+| Availability Zones in use | 2 | 1 where AWS allows it | Cost | Availability |
+| Copies of each service | At least 2 | 1 | Cost | Availability |
+| Database | Two zones, with a standby | One zone, no standby | Cost | Availability. Recovery from a zone failure isn't shown |
+| Size of each part | Set by load tests | Smallest that works | Cost | Speed: NFR-05 and NFR-06 aren't proven |
+| Lock period on logs and backups | The agreed retention period | The shortest AWS allows | The demo has to be removable | Evidence is kept for a short time |
+| Watch on the whole system | An outside provider | A watchdog on the engineer's machine (SR-54) | Cost | The engineer's machine has to be on |
+| End time | None | Set for every demo, with an alert once it passes | A forgotten demo costs money | None |
+| Who can reach it | The internet, then sign-in | Only approved addresses, then sign-in (SR-91) | It is for a small audience | None: stricter than production |
+| AI replies | Real, after a cost plan | Simulated, unless the cost plan covers them | Cost | The demo may not show real answers |
+| Names and tags | `Profile=production` | `Profile=demo` | To find and remove everything | None |
 
 ## What the demo changes, and why
 
@@ -39,7 +58,7 @@ These are fixed in the code or the shared modules. No profile has a setting for 
 - Sign-in with a passkey, and a fresh approval for each submission
 - Role, chain and café checks on every request
 - Chain separation in the database, with a limited login for each service
-- Encryption in transit and at rest
+- Encryption at rest, and in transit on every link between parts (D-57)
 - Audit log that the app can add to but not change
 - Secrets kept out of code, with each service reading only its own
 - Containers without root, with restricted rights and network rules
@@ -59,8 +78,9 @@ Written down so that they are never mistaken for the design.
 | Disk encryption comes from the machine, not the app | There is no cloud key service | SR-86: disk encryption is checked before each demo |
 | A small front container stands in for the load balancers | AWS load balancers don't run locally | It holds no secrets and can't reach the database |
 | The chatbot's replies and its guardrail are simulated | AWS charges for both | The same code path runs, with a stand-in. Real replies can't be switched on without the real guardrail (SR-92) |
+| There is no intake queue. The partner API passes each reading straight to the back-end | A queue comes with the container platform (CHT-65) | The sensor keeps a reading until it is stored, and sends it again. The back-end's checks are the same |
 | The file check runs in a container instead of AWS Lambda | Lambda runs on AWS | The same code, with the same limits: quarantine only, no internet (SR-95) |
-| **To fix:** browser to front container, and front container to back-end, aren't encrypted | Only the health check exists so far | Must be done before sign-in is built |
+| **To fix:** browser to front container, and front container to back-end, aren't encrypted | Only the health check exists so far | Agreed 2027-01-01 (D-57): built with the signed readings (CHT-70) |
 
 ## Rules for running a demo
 
