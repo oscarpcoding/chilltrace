@@ -4,6 +4,7 @@ Every important decision, newest first. Colleagues read this before they work.
 
 | Date | Decision | Decided by | Why |
 | --- | --- | --- | --- |
+| 2027-01-01 | The AI model service gets its own trust boundary, TB13: our chatbot to Amazon Bedrock. TB6 is now only the back-end to our chatbot (CHT-77). **Changes** where TB6 ends; no requirement changes | Security engineer | Chains' data leaves our network at that point, so it needs its own row of checks and its own threats |
 | 2027-01-01 | One intake queue for readings that haven't been checked yet, instead of one queue for each chain (D-54, [ADR-009](docs/adr/009-one-intake-queue.md)). **Changes** part of 2026-12-28 (D-47). Only the partner API can add to it and only the back-end can read it | Security engineer | The partner API can't look up sensors, so it can't know which chain a reading belongs to. The chain now comes only from our own register, after the signature passes |
 | 2027-01-01 | An open page asks for new data every 30 seconds (D-55, [ADR-010](docs/adr/010-live-updates.md)). No live-update service | Security engineer | The target is 60 seconds. Each refresh also checks the person's access again |
 | 2027-01-01 | Chatbot conversations are kept in PostgreSQL (D-56, [ADR-011](docs/adr/011-chat-orchestration.md)). How long they are kept isn't agreed yet: 30 days is suggested | Security engineer | They get the same chain separation, and the same tests, as other records |

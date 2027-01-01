@@ -213,7 +213,7 @@ Shows where the design covers each user story, requirement and decision. Part co
 | SR-74 | X5, P8 | Architecture v2 |
 | SR-75 | X5, P8 | Architecture v2 |
 | SR-76 | P5 | Component catalogue |
-| SR-77 | P5 | Component catalogue |
+| SR-77 | P5 | Architecture v2 |
 | SR-78 | P4, D1 | Component catalogue |
 | SR-79 | P5, P7 | Architecture v2, ADR-001, ADR-003 |
 | SR-80 | P5, D4, H11 | ADR-002, ADR-009 |

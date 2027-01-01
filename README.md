@@ -48,7 +48,7 @@ ChillTrace only monitors. It has no way to control a fridge.
 
 ## Architecture
 
-**Designed.** Red dashed groups are trust boundaries: places where something must be checked before it passes. Sensor readings go from the partner API into a queue, so none are lost if the back-end is down. TB7 is the line between the two chains' data.
+**Designed.** Red dashed groups are trust boundaries: places where something must be checked before it passes. Sensor readings go from the partner API into one queue, so none are lost if the back-end is down. The back-end checks each signature before it uses a reading. TB7 is the line between the two chains' data.
 
 ```mermaid
 %%{init: {"theme": "base", "flowchart": {"wrappingWidth": 400}, "themeVariables": {"fontSize": "15px", "lineColor": "#64748B", "edgeLabelBackground": "#FFFFFF"}}}%%
@@ -71,16 +71,17 @@ flowchart TB
         backend ~~~ workers ~~~ orders
     end
 
-    subgraph ai["AI zone (TB6)"]
-        direction TB
+    subgraph ai["Chatbot (TB6)"]
         bot["Chatbot<br/>no data access"]:::service
+    end
+
+    subgraph bedrock["AI model service (TB13)"]
         model["Guardrail and model<br/>Bedrock, London"]:::service
-        bot <--> model
     end
 
     subgraph data["Data (TB5, TB7)"]
         direction TB
-        queue["Reading queues"]:::store
+        queue["Intake queue"]:::store
         db["PostgreSQL"]:::store
         files["File store"]:::store
         audit["Audit log"]:::store
@@ -99,16 +100,26 @@ flowchart TB
     core <--> ai
     core <--> data
     core <--> out
+    ai <--> bedrock
 
     classDef person fill:#F1F3F5,stroke:#334155,color:#1E293B
     classDef service fill:#F1F3F5,stroke:#334155,color:#1E293B
     classDef main fill:#F1F3F5,stroke:#334155,color:#1E293B
     classDef store fill:#FFFFFF,stroke:#334155,color:#1E293B
     classDef boundary fill:#FFFFFF,stroke:#B3261E,stroke-width:2px,stroke-dasharray:6 4,color:#1E293B
-    class doors,core,ai,data,out boundary
+    class doors,core,ai,bedrock,data,out boundary
 ```
 
-The detailed versions are in [docs/diagrams](docs/diagrams): [data flows](docs/diagrams/chilltrace-data-flows.png), [the AWS design](docs/diagrams/chilltrace-hld-page2.png) and [how it's built and run](docs/diagrams/chilltrace-built-and-run-production.png).
+The detail is in [architecture v2](docs/architecture/2027-01-01_architecture_v2.md), with these diagrams:
+
+| Diagram | What it shows |
+|---|---|
+| [Level 0](docs/architecture/v2/chilltrace-v2-level-0.png) | Who and what exchanges data with ChillTrace |
+| [Level 1](docs/architecture/v2/chilltrace-v2-level-1.png) | Where data goes, and how sensitive it is |
+| [AI assistant](docs/architecture/v2/chilltrace-v2-level-2-assistant.png) | Each check between a question and an answer, with the OWASP risk it addresses |
+| [Sensor reading](docs/architecture/v2/chilltrace-v2-level-2-reading.png) | Each check between a fridge and an alert |
+| [AWS design](docs/architecture/v2/chilltrace-v2-high-level-design-production.png) | What runs each part, and in which network tier |
+| [Built and run](docs/diagrams/chilltrace-built-and-run-production.png) | How people, tools and code reach the running app |
 
 ## Technology
 
@@ -119,7 +130,7 @@ The detailed versions are in [docs/diagrams](docs/diagrams): [data flows](docs/d
 | Running locally | Docker Compose, then Kubernetes | Free, with the same containers as production | **Built:** Compose |
 | Pipeline | GitHub Actions, gitleaks, Semgrep, Trivy | Finds secrets, code flaws and weak packages before a merge | **Built** |
 | Long-running services in production | Amazon EKS | Network rules and a separate role for each service | Designed |
-| Sensor readings in production | Amazon SQS, one queue per chain | Holds readings if the app is down. The volume doesn't need a stream | Designed |
+| Sensor readings in production | Amazon SQS, one intake queue | Holds readings if the app is down. The volume doesn't need a stream | Designed |
 | Checking uploaded files | AWS Lambda | Opens risky files away from the app | Designed |
 | Sign-in in production | Amazon Cognito | Passkeys, so there's no password to steal | Designed |
 | AI answers | Amazon Nova with Bedrock Guardrails | Runs in London. The guardrail is a second layer, not the only one | Designed |
@@ -220,8 +231,9 @@ sequenceDiagram
     participant M as Café<br/>manager
     rect rgb(248, 249, 250)
         S->>P: Signed reading: 9°C
-        Note over P: Checks the partner<br/>and the signature
-        P->>B: Queued, then stored
+        Note over P: Checks the partner,<br/>size and limit
+        P->>B: Queued, not checked yet
+        Note over B: Checks the signature,<br/>then stores it
         W->>B: Still too warm after the delay?
         W->>B: Raise a red alert
         W->>M: Alert (simulated message)
@@ -283,9 +295,9 @@ The health check is at <http://127.0.0.1:8000/health>. Stop everything with `doc
 |---|---|---|
 | User stories (US) | 19 | US-01: a manager is alerted when a fridge goes above its limit |
 | Functional (FR) | 29 | FR-26: only the system can close a temperature alert |
-| Non-functional (NFR) | 24 | NFR-03: a red alert arrives within 60 seconds of its delay finishing |
+| Non-functional (NFR) | 25 | NFR-03: a red alert arrives within 60 seconds of its delay finishing |
 | Infrastructure (INF) | 25 | INF-13: four deployment profiles, with simulated data in each |
-| Security (SR) | 95 | SR-17: role, chain and café are checked on every request |
+| Security (SR) | 98 | SR-17: role, chain and café are checked on every request |
 
 These count what has been written, not what has been built. The full security requirements and the threat models are tracked outside this repository, because threat models show where to attack.
 
@@ -293,9 +305,9 @@ These count what has been written, not what has been built. The full security re
 
 | Stage | Method | Status |
 |---|---|---|
-| Requirements | Versioned, with a sign-off for every change | Done: [v11](docs/requirements/2026-12-28_requirements_v11.md) |
+| Requirements | Versioned, with a sign-off for every change | Done: [v12](docs/requirements/2027-01-01_requirements_v12.md) |
 | Threat modelling | STRIDE, OWASP Top 10 for LLM applications 2026, MITRE ATLAS | Done for the app and its AI zone. The rest of the AWS design comes before any demo |
-| Design | Diagrams and [decision records](docs/adr/README.md) | Done |
+| Design | [Architecture v2](docs/architecture/2027-01-01_architecture_v2.md), diagrams and [decision records](docs/adr/README.md) | Done |
 | Secure pipeline | Four required checks on every pull request | **Built** |
 | App foundation | Back-end health check, encrypted database connection, locked-down containers | **Built** |
 | Database and chain separation | Test first, small pull requests | **Built** |
@@ -319,7 +331,8 @@ compose.yaml                 Runs the local profile
 .github/workflows/           Tests and scans for every pull request
 docs/
   adr/                       One-page records of the main choices
-  diagrams/                  Data flows, app design and the AWS design
+  architecture/              Architecture v2: design, diagrams and traceability
+  diagrams/                  Built-and-run and org chart, and the superseded v1 diagrams
   requirements/              Every signed-off version, newest last
   deployment-profiles.md     Production, demo, showcase and local
   data-inventory.md          What data exists, and how sensitive it is

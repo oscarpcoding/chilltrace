@@ -17,7 +17,7 @@ There is one architecture and one codebase. The diagrams, requirements and decis
 
 | | Production | Demo | Showcase | Local |
 |---|---|---|---|---|
-| **What it is** | The full design (high-level design, page 2) | The same Terraform modules, small, on AWS | A static website: screens with simulated data, the recorded walkthrough and the diagrams | The app on the engineer's machine |
+| **What it is** | The full design (high-level design v2, page 1) | The same Terraform modules, small, on AWS | A static website: screens with simulated data, the recorded walkthrough and the diagrams | The app on the engineer's machine |
 | **Status** | Documented, not run | Not built yet | Not built yet | The first part runs today (CHT-69) |
 | **When it runs** | Never, for this project | Created before a demo, destroyed after it | Always on | While building and testing |
 | **AWS accounts** | Four: management, production, log archive, security tooling | One | None | None |
